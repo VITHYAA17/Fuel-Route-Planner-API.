@@ -1,0 +1,39 @@
+{
+  "info": {
+    "name": "Fuel Route Planner",
+    "description": "Demo requests for the Django fuel-route API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health/"
+      }
+    },
+    {
+      "name": "Build fuel-efficient route",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Boston, MA\",\n  \"finish\": \"New York, NY\"\n}"
+        },
+        "url": "{{baseUrl}}/api/route-plan/"
+      }
+    }
+  ]
+}
