@@ -1,6 +1,7 @@
 import hashlib
 import json
 import math
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -16,6 +17,12 @@ class ExternalServiceError(Exception):
 
 
 def _get_json(url: str, provider: str) -> dict:
+    """Fetch URL and parse JSON, asserting the root is a dict."""
+    return _get_json_any(url, provider, expect_dict=True)  # type: ignore[return-value]
+
+
+def _get_json_any(url: str, provider: str, expect_dict: bool = False) -> dict | list:
+    """Fetch URL and parse JSON. Raises ExternalServiceError on any failure."""
     request = Request(url, headers={'User-Agent': 'FuelRoutePlanner/1.0'})
     try:
         with urlopen(
@@ -41,7 +48,7 @@ def _get_json(url: str, provider: str) -> dict:
             provider,
             f'{provider} returned invalid JSON: {exc}',
         ) from exc
-    if not isinstance(result, dict):
+    if expect_dict and not isinstance(result, dict):
         raise ExternalServiceError(provider, f'{provider} returned an unexpected response shape.')
     return result
 
@@ -86,6 +93,26 @@ def geocode_us_location(location: str) -> dict:
     }
     cache.set(cache_key, result_location, settings.FUEL_ROUTER['GEOCODE_CACHE_TTL_SECONDS'])
     return result_location
+
+
+def geocode_pair(start: str, finish: str) -> tuple[dict, dict]:
+    """Geocode start and finish concurrently to halve round-trip latency."""
+    results: dict[str, dict] = {}
+    errors: dict[str, Exception] = {}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = {
+            pool.submit(geocode_us_location, start): 'start',
+            pool.submit(geocode_us_location, finish): 'finish',
+        }
+        for future in as_completed(futures):
+            key = futures[future]
+            try:
+                results[key] = future.result()
+            except Exception as exc:
+                errors[key] = exc
+    if errors:
+        raise next(iter(errors.values()))
+    return results['start'], results['finish']
 
 
 def get_route(start: list[float], finish: list[float]) -> dict:
