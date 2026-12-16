@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Fuel Route Planner",
-    "description": "Demo requests for the Django fuel-route API.",
+    "description": "Full demo suite for the Django fuel-route API.\n\nRun in order:\n1. Health check\n2. Short trip — no fuel stops needed (< 500 miles)\n3. Cross-country — multiple optimised stops (LA → NYC)\n4. Same request again — observe X-Cache: HIT and sub-millisecond X-Response-Time\n5. Non-US location — 422 error\n6. Missing field — 400 validation error\n7. Blank field — 400 validation error",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -12,27 +12,108 @@
   ],
   "item": [
     {
-      "name": "Health check",
+      "name": "1 — Health check",
       "request": {
         "method": "GET",
         "url": "{{baseUrl}}/api/health/"
       }
     },
     {
-      "name": "Build fuel-efficient route",
+      "name": "2 — Short trip (no fuel stops)",
       "request": {
         "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"start\": \"Boston, MA\",\n  \"finish\": \"New York, NY\"\n}"
         },
-        "url": "{{baseUrl}}/api/route-plan/"
+        "url": "{{baseUrl}}/api/v1/route/optimize/"
+      }
+    },
+    {
+      "name": "3 — Cross-country (multiple stops, MISS)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Los Angeles, CA\",\n  \"finish\": \"New York, NY\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/route/optimize/"
+      }
+    },
+    {
+      "name": "4 — Cross-country again (cache HIT, <1 ms)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Los Angeles, CA\",\n  \"finish\": \"New York, NY\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/route/optimize/"
+      }
+    },
+    {
+      "name": "5 — Non-US location (422)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"London, UK\",\n  \"finish\": \"New York, NY\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/route/optimize/"
+      }
+    },
+    {
+      "name": "6 — Missing finish field (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Chicago, IL\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/route/optimize/"
+      }
+    },
+    {
+      "name": "7 — Blank start field (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"\",\n  \"finish\": \"Chicago, IL\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/route/optimize/"
+      }
+    },
+    {
+      "name": "8 — Greedy mode comparison",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"start\": \"Los Angeles, CA\",\n  \"finish\": \"New York, NY\",\n  \"mode\": \"greedy\"\n}"
+        },
+        "url": "{{baseUrl}}/api/v1/route/optimize/"
+      }
+    },
+    {
+      "name": "9 — Fuel stations list (all)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/fuel-stations/"
+      }
+    },
+    {
+      "name": "10 — Fuel stations filtered by state",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/v1/fuel-stations/?state=TX&limit=20"
       }
     }
   ]

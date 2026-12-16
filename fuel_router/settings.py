@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'drf_spectacular',
     'routing.apps.RoutingConfig',
 ]
 
@@ -106,6 +107,24 @@ REST_FRAMEWORK = {
         'rest_framework.parsers.FormParser',
         'rest_framework.parsers.MultiPartParser',
     ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    # Rate limiting — disabled for assessment; enable for production:
+    # 'DEFAULT_THROTTLE_CLASSES': [
+    #     'rest_framework.throttling.AnonRateThrottle',
+    #     'rest_framework.throttling.UserRateThrottle',
+    # ],
+    # 'DEFAULT_THROTTLE_RATES': {'anon': '60/minute', 'user': '300/minute'},
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'SmartFuel Route Planner API',
+    'DESCRIPTION': (
+        'Plans a cost-optimal fuel-stop itinerary for US road trips. '
+        'Uses Dynamic Programming to minimise total fuel expenditure '
+        'subject to a 500-mile vehicle range constraint.'
+    ),
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
 }
 
 FUEL_ROUTER = {

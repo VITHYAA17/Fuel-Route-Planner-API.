@@ -1,2 +1,5 @@
 Django==6.1.4
 djangorestframework==3.18.3
+drf-spectacular==0.28.0
+hypothesis==6.176.1
+gunicorn==23.0.0
