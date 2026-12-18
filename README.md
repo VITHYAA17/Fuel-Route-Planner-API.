@@ -1,5 +1,7 @@
 # SmartFuel — Fuel Route Planner API
 
+**Live API**: https://fuel-route-planner-api-production-b4ed04f8.up.railway.app/api/docs/
+
 A Django REST API that plans a **globally cost-optimal fuel-stop itinerary** for any US road trip.
 
 Given a start and finish location it returns the driving route, the cheapest sequence of fuel stops that keeps every leg ≤ 500 miles, per-stop cost breakdown, total expenditure, and savings vs both worst-case and greedy strategies.
